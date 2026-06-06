@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+
+# Environment / secrets
+.env
+*.key
+
+# Run outputs
+gpt5/
+gpt5_*/
+local_model/
+local_model_*/
+model/
+model_*/
+opt_results/
+*_log.txt
+*_ngspice_log.txt
+
+# Generated prompt artifacts
+prompt_template_complex_with_sub_*.md
+paper_text.txt
+
+# Backups / scratch
+*.bak
+
+# Camera-ready paper (available on arXiv)
+cameraready4pdf.pdf

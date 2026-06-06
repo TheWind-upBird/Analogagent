@@ -1,0 +1,38 @@
+{
+    "General": [
+        "Never append `import ...` after any statement on the same line; keep imports at the top of the file, one per line.",
+        "Keep the generated answer as topology-only PySpice netlist construction; avoid referencing variables like `analysis` and avoid print/log/plot/file I/O inside the topology section.",
+        "Avoid calling simulation analysis APIs inside the topology code (e.g., simulator.dc / simulator.operating_point / transient / ac); the testbench/checker will execute analyses and read node voltages.",
+        "When instantiating MOSFETs in PySpice, prefer using the SPICE-style `circuit.M(...)` element with pin order: drain, gate, source, bulk. Do not swap source/drain/bulk."
+    ],
+    "Rules": {
+        "Amplifier": [
+            "For a common-drain amplifier (source follower), enforce: NMOS drain must connect to Vdd, gate to Vin, and source to Vout (Vout is at the source).",
+            "For the source follower, add a resistive load R from Vout to GND to provide a DC path so Vout is not floating.",
+            "Keep node names exactly as the testbench expects (case-sensitive): Vin as input and Vout as output; avoid renaming or changing capitalization.",
+            "For common-drain NMOS, connect the bulk (body) to the source node (Vout) unless the testbench explicitly requires otherwise; this avoids incorrect body bias and reduces connection-check failures.",
+            "Ensure that the gate-to-source voltage (V_GS) of a NMOS transistor is greater than the threshold voltage (V_TH) in DC operating point analysis by providing a non-zero gate bias relative to the source (e.g., set gate voltage higher than source voltage) to activate the transistor.",
+            "Always verify that all node connections and component definitions are valid and use only supported methods; avoid using deprecated or incorrectly overloaded methods like `node()` with three arguments when only two are expected.",
+            "Never use the `circuit.node()` method to connect nodes in a PySpice netlist; instead, ensure proper node connections through explicit voltage or current sources and resistors, and avoid calling `node()` as a standalone connection command.",
+            "Never use the `node()` method in PySpice to define output nodes; instead, rely on the built-in node access via `circuit.nodes` or use `circuit.V()` or `circuit.R()` to define nodes implicitly in the netlist. The `node()` method is not intended for this purpose and will raise a TypeError when misused.",
+            "Always verify that no element (especially components with unique identifiers like MOSFETs) is defined more than once in the netlist before simulation, as duplicate element names cause immediate naming conflicts and simulation failures.",
+            "Never use the `connect()` method in PySpice to link nodes; instead, directly assign nodes in the circuit definition using the `circuit.connect()` syntax only when explicitly supported, or ensure all node connections are defined via proper netlist wiring (e.g., using node names in components or voltage sources) without relying on post-creation `connect()` calls.",
+            "Always ensure proper DC biasing and a complete DC path to ground for all active devices in a circuit, especially in amplifier topologies, by verifying that the gate and source terminals of MOSFETs are correctly connected to stable DC voltage references or biasing networks.",
+            "Always ensure a proper DC path to ground for the output node in a common-source amplifier with resistive load by verifying that the output node is correctly connected to a ground reference and that the MOSFET is properly biased with a gate voltage that allows for a defined quiescent point.",
+            "Always verify that all input and output node names in the simulation match exactly with the nodes defined in the netlist; ensure that output nodes are explicitly declared and connected in the circuit topology to avoid topology warnings or missing node errors.",
+            "Always ensure a complete DC path to ground for all biasing nodes and verify that the input signal has a proper DC offset and initial condition to establish a stable operating point before performing DC analysis."
+        ],
+        "Comparator": [
+            "If the task specifies opamp.py Opamp subcircuit, instantiate it via circuit.subcircuit(Opamp()) and circuit.X('cmp','Opamp',Vin,Vref,Vout) while keeping polarity consistent with the task statement."
+        ],
+        "Integrator": [
+            "If the task requires opamp.py, use only the three exposed pins (non-inverting input, inverting input, output) when calling circuit.X(...); do not pass Vdd/GND as extra pins."
+        ],
+        "CurrentMirror": [
+            "Current mirror tasks must be implemented using MOS transistors with proper biasing; do not replace the mirror with an ideal current source element."
+        ],
+        "Oscillator": [
+            "Oscillator tasks rely on a feedback loop and a startup mechanism; do not remove the feedback network or remove all startup/initialization as a generic fix."
+        ]
+    }
+}
