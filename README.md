@@ -2,7 +2,7 @@
 
 [![arXiv](https://img.shields.io/badge/arXiv-2603.23910-b31b1b.svg)](https://arxiv.org/abs/2603.23910)
 
-This repository contains the implementation of AnalogAgent, an agentic framework for automated analog circuit synthesis.
+This repository contains the implementation of AnalogAgent, an agentic framework for automated analog circuit design.
 
 > 🎉 **Accepted at KDD 2026 (AI4Science Track), selected for Oral presentation.**
 >
